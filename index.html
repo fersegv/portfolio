@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ferran Garcia — Front-end · IA · Diseño</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,400&family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#07060D; --surface:#100E1C; --surface2:#16142A;
+    --ink:#F1EFF8; --muted:#9b96b3; --line:rgba(241,239,248,.11);
+    --v:#7C5CFF; --c:#39E0FF; --p:#FF4D9D; --ok:#52E0A4;
+    --display:"Fraunces", Georgia, serif;
+    --ui:"Space Grotesk", system-ui, sans-serif;
+    --mono:"JetBrains Mono", ui-monospace, monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--ui);
+    font-size:16px; line-height:1.55; -webkit-font-smoothing:antialiased; overflow-x:hidden}
+  a{color:inherit; text-decoration:none}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 30px}
+  .eyebrow{font-family:var(--mono); font-size:.74rem; letter-spacing:.08em; color:var(--muted);
+    text-transform:uppercase; display:inline-flex; align-items:center; gap:.7em}
+  .eyebrow::before{content:""; width:24px; height:1px; background:var(--v); display:inline-block}
+
+  /* ---- soft light background (CSS only) ---- */
+  .glow{position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none}
+  .glow span{position:absolute; border-radius:50%; filter:blur(95px); will-change:transform}
+  .b1{width:48vw; height:48vw; top:-12vw; right:-6vw; opacity:.5;
+    background:radial-gradient(circle,var(--v),transparent 68%); animation:d1 28s ease-in-out infinite alternate}
+  .b2{width:42vw; height:42vw; bottom:-14vw; left:-8vw; opacity:.42;
+    background:radial-gradient(circle,var(--c),transparent 68%); animation:d2 34s ease-in-out infinite alternate}
+  .b3{width:32vw; height:32vw; top:34%; left:42%; opacity:.26;
+    background:radial-gradient(circle,var(--p),transparent 70%); animation:d3 40s ease-in-out infinite alternate}
+  @keyframes d1{to{transform:translate(-7vw,9vh) scale(1.12)}}
+  @keyframes d2{to{transform:translate(6vw,-7vh) scale(1.1)}}
+  @keyframes d3{to{transform:translate(-5vw,-6vh) scale(1.18)}}
+  .veil{position:fixed; inset:0; z-index:1; pointer-events:none;
+    background:radial-gradient(130% 100% at 50% -10%, transparent 38%, rgba(7,6,13,.62) 100%)}
+  .grain{position:fixed; inset:0; z-index:1; pointer-events:none; opacity:.04; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .content{position:relative; z-index:2}
+
+  /* ---- nav ---- */
+  nav{position:fixed; top:0; left:0; right:0; z-index:20; transition:background .4s, border-color .4s; border-bottom:1px solid transparent}
+  nav.scrolled{background:rgba(7,6,13,.62); backdrop-filter:blur(10px); border-color:var(--line)}
+  nav .wrap{display:flex; align-items:center; justify-content:space-between; height:70px}
+  .logo{font-family:var(--display); font-size:1.18rem; font-weight:400}
+  .logo b{color:var(--v); font-weight:400}
+  .nav-links{display:flex; gap:32px; font-size:.84rem; font-family:var(--mono)}
+  .nav-links a{color:var(--muted); transition:color .25s}
+  .nav-links a:hover{color:var(--ink)}
+
+  /* ---- hero ---- */
+  header{min-height:100vh; display:flex; align-items:center; padding:130px 0 70px}
+  .hero{max-width:830px}
+  .hero h1{font-family:var(--display); font-weight:300; line-height:1.0; letter-spacing:-.02em;
+    font-size:clamp(2.6rem, 7vw, 5.8rem); margin:.34em 0 .46em}
+  .hero h1 em{font-style:italic;
+    background:linear-gradient(105deg,var(--v),var(--c)); -webkit-background-clip:text; background-clip:text; color:transparent}
+  .hero .lead{max-width:54ch; color:var(--muted); font-size:clamp(1.02rem,1.4vw,1.18rem)}
+  .hero .lead b{color:var(--ink); font-weight:500}
+  .avail{display:inline-flex; align-items:center; gap:9px; margin-top:36px; font-family:var(--mono); font-size:.82rem}
+  .dot{width:8px; height:8px; border-radius:50%; background:var(--ok); animation:pulse 2.4s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(82,224,164,.5)}70%{box-shadow:0 0 0 9px rgba(82,224,164,0)}100%{box-shadow:0 0 0 0 rgba(82,224,164,0)}}
+
+  /* ---- reveal ---- */
+  .reveal{opacity:0; transform:translateY(22px); transition:opacity .85s cubic-bezier(.2,.7,.2,1), transform .85s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1; transform:none}
+  .d1{transition-delay:.05s}.d2{transition-delay:.16s}.d3{transition-delay:.3s}.d4{transition-delay:.44s}
+
+  /* ---- sections ---- */
+  section{padding:120px 0; position:relative}
+  .sec-head{margin-bottom:54px}
+  .sec-head h2{font-family:var(--display); font-weight:400; letter-spacing:-.01em; margin:.4em 0 0;
+    font-size:clamp(1.9rem,4.4vw,3rem)}
+
+  /* ---- cards ---- */
+  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:22px}
+  .card{background:linear-gradient(160deg,var(--surface),var(--surface2)); border:1px solid var(--line);
+    border-radius:18px; padding:32px 28px 34px; position:relative; overflow:hidden;
+    transition:transform .3s cubic-bezier(.2,.7,.2,1), border-color .3s}
+  .card::before{content:""; position:absolute; inset:0; border-radius:18px; opacity:0; transition:opacity .35s;
+    background:radial-gradient(240px 240px at var(--mx,50%) var(--my,0%), rgba(124,92,255,.16), transparent 60%)}
+  .card:hover{transform:translateY(-6px); border-color:rgba(124,92,255,.4)}
+  .card:hover::before{opacity:1}
+  .card .ix{font-family:var(--mono); font-size:.76rem; color:var(--v); letter-spacing:.06em}
+  .card h3{font-family:var(--display); font-weight:400; font-size:1.55rem; margin:18px 0 12px; line-height:1.12}
+  .card p{color:var(--muted); font-size:.96rem; margin:0}
+  .card .chips{display:flex; flex-wrap:wrap; gap:7px; margin-top:20px}
+  .chip{font-family:var(--mono); font-size:.7rem; color:var(--muted); border:1px solid var(--line); border-radius:6px; padding:4px 8px}
+
+  /* ---- experience ---- */
+  .xp{border-top:1px solid var(--line)}
+  .xp-row{display:grid; grid-template-columns:50px 1.3fr 1fr auto; gap:20px; align-items:baseline;
+    padding:28px 6px; border-bottom:1px solid var(--line); transition:padding-left .35s, background .35s}
+  .xp-row:hover{padding-left:18px; background:linear-gradient(90deg, rgba(124,92,255,.06), transparent)}
+  .xp-row .n{font-family:var(--mono); font-size:.76rem; color:var(--muted)}
+  .xp-row .t{font-family:var(--display); font-size:clamp(1.25rem,2.6vw,1.7rem); font-weight:400}
+  .xp-row .desc{color:var(--muted); font-size:.93rem}
+  .xp-row .yr{font-family:var(--mono); font-size:.8rem; color:var(--muted); text-align:right; white-space:nowrap}
+
+  /* ---- jarvis demo ---- */
+  .jarvis-grid{display:grid; grid-template-columns:.95fr 1.05fr; gap:56px; align-items:center}
+  .orb-stage{display:flex; flex-direction:column; align-items:center; gap:16px; position:relative}
+  #orb{width:340px; height:340px; max-width:80vw; max-height:80vw; display:block}
+  .orb-status{font-family:var(--mono); font-size:.76rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); transition:color .3s}
+  .orb-status.live{color:var(--c)}
+  .jreply{min-height:22px; font-size:.98rem; color:var(--ink); opacity:0; transition:opacity .35s; text-align:center}
+  .jreply.show{opacity:1}
+  .jcaption{max-width:34ch; min-height:22px; font-size:.98rem; line-height:1.45; color:var(--ink); text-align:center; opacity:0; transition:opacity .35s}
+  .jcaption.show{opacity:1}
+  .jbtn{font-family:var(--mono); font-size:.8rem; color:var(--ink); background:rgba(124,92,255,.12);
+    border:1px solid rgba(124,92,255,.45); padding:11px 22px; border-radius:100px; cursor:pointer;
+    transition:background .25s, border-color .25s, opacity .25s}
+  .jbtn:hover{background:rgba(124,92,255,.22); border-color:rgba(124,92,255,.7)}
+  .jbtn:disabled{opacity:.45; cursor:default}
+  .jarvis-copy p{color:var(--muted); font-size:1.04rem; line-height:1.6; margin:0}
+  .jarvis-copy p + p{margin-top:1em}
+  .jarvis-copy .chips{display:flex; flex-wrap:wrap; gap:7px; margin-top:24px}
+  @media(max-width:820px){ .jarvis-grid{grid-template-columns:1fr; gap:40px} }
+
+  /* ---- about ---- */
+  .about-grid{display:grid; grid-template-columns:1.5fr 1fr; gap:64px; align-items:start}
+  .about p{font-size:clamp(1.06rem,1.6vw,1.32rem); line-height:1.55; max-width:55ch}
+  .about p + p{margin-top:1.1em; color:var(--muted)}
+  .stack-label{font-family:var(--mono); font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-bottom:18px}
+  .stack{display:flex; flex-wrap:wrap; gap:10px}
+  .tag{font-family:var(--mono); border:1px solid var(--line); padding:8px 13px; border-radius:8px; font-size:.78rem; color:var(--muted); transition:border-color .25s, color .25s}
+  .tag:hover{border-color:var(--c); color:var(--ink)}
+
+  /* ---- contact ---- */
+  .contact{text-align:center}
+  .contact .big{font-family:var(--display); font-weight:300; line-height:1; letter-spacing:-.02em;
+    font-size:clamp(2.6rem,8vw,6rem); display:inline-block; margin:22px 0 0}
+  .contact .big a{background:linear-gradient(105deg,var(--v),var(--c)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; transition:opacity .3s}
+  .contact .big a:hover{opacity:.82}
+  .socials{display:flex; gap:26px; justify-content:center; margin-top:46px; font-family:var(--mono); font-size:.86rem}
+  .socials a{color:var(--muted); transition:color .25s}
+  .socials a:hover{color:var(--ink)}
+
+  footer{border-top:1px solid var(--line); padding:32px 0; font-family:var(--mono); font-size:.78rem; color:var(--muted)}
+  footer .wrap{display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px}
+
+  @media(max-width:820px){
+    .nav-links{display:none}
+    .cards{grid-template-columns:1fr}
+    .about-grid{grid-template-columns:1fr; gap:40px}
+    .xp-row{grid-template-columns:34px 1fr}
+    .xp-row .desc,.xp-row .yr{grid-column:2; text-align:left}
+    .xp-row .yr{margin-top:2px}
+    section{padding:86px 0}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *{animation:none!important; transition:none!important}
+    .reveal{opacity:1; transform:none}
+  }
+</style>
+</head>
+<body>
+<div class="glow"><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
+<div class="veil"></div>
+<div class="grain"></div>
+
+<nav id="nav"><div class="wrap">
+  <a class="logo" href="#top">FERRAN<b>·</b>GARCIA</a>
+  <div class="nav-links">
+    <a href="#perfil">Perfil</a>
+    <a href="#exp">Experiencia</a>
+    <a href="#jarvis">Jarvis</a>
+    <a href="#contact">Contacto</a>
+  </div>
+</div></nav>
+
+<div class="content">
+<header id="top"><div class="wrap">
+  <div class="hero">
+    <span class="eyebrow reveal in d1">Front-end · IA · Soporte técnico</span>
+    <h1 class="reveal in d2">Convierto ideas en <em>interfaces reales</em>.</h1>
+    <p class="lead reveal in d3">Soy <b>Ferran Garcia Antunez</b>. Me especializo en <b>front-end</b> y en usar la <b>IA</b> para construir lo que cada proyecto necesita. Trabajo en soporte técnico (Oracle MICROS Simphony, BBDD, PowerShell), y mi foco está en diseñar y desarrollar interfaces bien hechas.</p>
+    <div class="avail reveal in d4"><span class="dot"></span> Abierto a nuevas oportunidades</div>
+  </div>
+</div></header>
+
+<section id="perfil"><div class="wrap">
+  <div class="sec-head reveal">
+    <span class="eyebrow">// lo que hago</span>
+    <h2>Lo que se me da bien</h2>
+  </div>
+  <div class="cards">
+    <article class="card reveal d1" data-glow>
+      <div class="ix">01</div>
+      <h3>Front-end &amp; diseño</h3>
+      <p>Mi área principal: diseñar y construir interfaces. Cuido el detalle, el movimiento y que cada decisión tenga intención. Me gusta aportar ideas y explorar soluciones nuevas.</p>
+      <div class="chips"><span class="chip">HTML · CSS · JS</span><span class="chip">Creative coding</span><span class="chip">Figma</span><span class="chip">UI/UX</span></div>
+    </article>
+    <article class="card reveal d2" data-glow>
+      <div class="ix">02</div>
+      <h3>IA para crear</h3>
+      <p>Uso la IA como herramienta de trabajo: prototipo rápido, itero y entrego lo que el proyecto pide. La conozco bien y la aplico para construir con criterio.</p>
+      <div class="chips"><span class="chip">LLMs</span><span class="chip">Prompting</span><span class="chip">Prototipado</span></div>
+    </article>
+    <article class="card reveal d3" data-glow>
+      <div class="ix">03</div>
+      <h3>Soporte &amp; sistemas</h3>
+      <p>La base técnica sólida: soporte en entornos Oracle MICROS Simphony, configuración en EMC, bases de datos, Reporting &amp; Analytics y automatización con PowerShell.</p>
+      <div class="chips"><span class="chip">Simphony</span><span class="chip">EMC</span><span class="chip">SQL</span><span class="chip">PowerShell</span></div>
+    </article>
+  </div>
+</div></section>
+
+<section id="exp"><div class="wrap">
+  <div class="sec-head reveal">
+    <span class="eyebrow">// experiencia</span>
+    <h2>En qué he estado trabajando</h2>
+  </div>
+  <div class="xp">
+    <div class="xp-row reveal">
+      <span class="n">01</span>
+      <span class="t">Proyectos front-end &amp; IA</span>
+      <span class="desc">Interfaces e ideas propias construidas con la IA como copiloto.</span>
+      <span class="yr">Personal</span>
+    </div>
+    <div class="xp-row reveal">
+      <span class="n">02</span>
+      <span class="t">Jarvis — asistente con IA</span>
+      <span class="desc">Asistente personal con interfaz propia e IA. En desarrollo.</span>
+      <span class="yr">En curso</span>
+    </div>
+    <div class="xp-row reveal">
+      <span class="n">03</span>
+      <span class="t">Entorno Simphony — retail food</span>
+      <span class="desc">Soporte y configuración de TPV para un cliente con varios locales.</span>
+      <span class="yr">Actualidad</span>
+    </div>
+    <div class="xp-row reveal">
+      <span class="n">04</span>
+      <span class="t">Reporting &amp; Analytics</span>
+      <span class="desc">Informes de venta y explotación de datos para el cliente.</span>
+      <span class="yr">2025</span>
+    </div>
+  </div>
+</div></section>
+
+<section id="jarvis"><div class="wrap">
+  <div class="sec-head reveal">
+    <span class="eyebrow">// proyecto destacado</span>
+    <h2>Jarvis — un asistente con IA</h2>
+  </div>
+  <div class="jarvis-grid">
+    <div class="orb-stage reveal">
+      <canvas id="orb" width="340" height="340"></canvas>
+      <div class="orb-status" id="jStatus">En espera</div>
+      <div class="jcaption" id="jCap"></div>
+      <button class="jbtn" id="jBtn">Pulsa y háblame</button>
+    </div>
+    <div class="jarvis-copy reveal d2">
+      <p>Estoy construyendo <b style="color:var(--ink)">Jarvis</b>, un asistente personal con IA: voz, interfaz propia y respuestas en tiempo real. La idea es juntar lo que más me gusta —el front-end y la IA— en algo que use de verdad en mi día a día.</p>
+      <p>Esto de al lado es la orbe de Jarvis. Pulsa el botón y háblale: te escucha de verdad y vibra con tu voz. Aún está en desarrollo, así que de momento siempre responde lo mismo — pero ya demuestra que escucha.</p>
+      <div class="chips"><span class="chip">JavaScript</span><span class="chip">Canvas</span><span class="chip">IA / LLM</span><span class="chip">Voz</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="about"><div class="wrap">
+  <div class="about-grid">
+    <div class="about reveal">
+      <span class="eyebrow" style="margin-bottom:26px;display:inline-flex">// sobre mí</span>
+      <p>Trabajo en soporte técnico en un partner de Microsoft, aunque mi interés principal está en el front-end y la IA. Disfruto construyendo interfaces y aportando ideas a los proyectos.</p>
+      <p>Vengo del low‑code y me he ido especializando en front-end y creative coding. Mi forma de trabajar es sencilla: tomar una idea, apoyarme en la IA y convertirla en algo real, funcional y bien diseñado. Automatizo lo repetitivo y cuido los detalles.</p>
+    </div>
+    <div class="reveal d2">
+      <div class="stack-label">Herramientas</div>
+      <div class="stack">
+        <span class="tag">HTML · CSS · JS</span>
+        <span class="tag">IA / LLMs</span>
+        <span class="tag">Figma</span>
+        <span class="tag">Creative coding</span>
+        <span class="tag">Power Apps</span>
+        <span class="tag">Simphony</span>
+        <span class="tag">EMC</span>
+        <span class="tag">SQL</span>
+        <span class="tag">PowerShell</span>
+        <span class="tag">R&amp;A</span>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="contact"><div class="wrap contact">
+  <span class="eyebrow reveal" style="display:inline-flex">// contacto</span>
+  <p class="big reveal d2"><a href="mailto:fergarciant@gmail.com">Hablemos.</a></p>
+  <div class="socials reveal d3">
+    <a href="https://github.com/fersegv">GitHub ↗</a>
+    <a href="#">LinkedIn ↗</a>
+    <a href="mailto:fergarciant@gmail.com">Email ↗</a>
+  </div>
+</div></section>
+</div>
+
+<footer><div class="wrap">
+  <span>© 2026 FERRAN GARCIA ANTUNEZ</span>
+  <span>Diseñado y montado a mano</span>
+</div></footer>
+
+<script>
+  /* nav background on scroll */
+  const nav=document.getElementById('nav');
+  addEventListener('scroll', ()=> nav.classList.toggle('scrolled', scrollY>40), {passive:true});
+
+  /* scroll reveal */
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+  },{threshold:.15});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  /* gentle glow follows cursor on cards (no tilt, kept simple) */
+  if(matchMedia('(hover:hover) and (pointer:fine)').matches){
+    document.querySelectorAll('[data-glow]').forEach(card=>{
+      card.addEventListener('pointermove', e=>{
+        const r=card.getBoundingClientRect();
+        card.style.setProperty('--mx', ((e.clientX-r.left)/r.width*100)+'%');
+        card.style.setProperty('--my', ((e.clientY-r.top)/r.height*100)+'%');
+      });
+    });
+  }
+
+  /* ---- Jarvis orb: te escucha (micro) y responde siempre lo mismo ---- */
+  (function(){
+    const cv=document.getElementById('orb'); if(!cv) return;
+    const ctx=cv.getContext('2d');
+    const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const dpr=Math.min(devicePixelRatio||1,2);
+    function fit(){ const s=cv.clientWidth||340; cv.width=Math.round(s*dpr); cv.height=Math.round(s*dpr); }
+    fit(); addEventListener('resize',fit,{passive:true});
+
+    const N=80, amp=new Array(N).fill(0.05), ripples=[];
+    let t=0, mode='idle', level=0, rippleClock=0; // mode: idle | listen | speak
+    const statusEl=document.getElementById('jStatus');
+    const capEl=document.getElementById('jCap');
+    const btn=document.getElementById('jBtn');
+    const setStatus=(txt,live)=>{ statusEl.textContent=txt; statusEl.classList.toggle('live',!!live); };
+    const setCap=(txt)=>{ capEl.textContent=txt||''; capEl.classList.toggle('show',!!txt); };
+
+    const REPLY="Te escucho perfectamente. Todavía estoy en desarrollo, así que aún no puedo responderte como me gustaría — pero poco a poco Ferran me irá dando más personalidad.";
+
+    /* ---- síntesis de voz (respuesta) ---- */
+    const synth=window.speechSynthesis||null;
+    let voice=null;
+    function pickVoice(){ if(!synth) return; const vs=synth.getVoices(); voice=vs.find(v=>/^es/i.test(v.lang))||null; }
+    if(synth){ pickVoice(); try{ synth.addEventListener('voiceschanged',pickVoice); }catch(e){} }
+
+    let speakSafety=null;
+    function endSpeak(){ mode='idle'; setStatus('En espera',false); setCap(''); btn.disabled=false; if(speakSafety){clearTimeout(speakSafety);speakSafety=null;} }
+    function speakReply(){
+      mode='speak'; setStatus('Respondiendo…',true); setCap(REPLY);
+      if(synth && 'SpeechSynthesisUtterance' in window){
+        try{
+          synth.cancel();
+          const u=new SpeechSynthesisUtterance(REPLY);
+          u.lang='es-ES'; if(voice) u.voice=voice; u.rate=1; u.pitch=1.05;
+          u.onend=endSpeak; u.onerror=endSpeak;
+          synth.speak(u);
+          speakSafety=setTimeout(endSpeak, 3000+REPLY.length*95);
+        }catch(e){ speakSafety=setTimeout(endSpeak, 2500+REPLY.length*60); }
+      } else { speakSafety=setTimeout(endSpeak, 2500+REPLY.length*60); }
+    }
+
+    /* ---- reconocimiento de voz (escucha) ---- */
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;
+    let rec=null, micCtx=null, analyser=null, micData=null, micStream=null;
+
+    async function startMicLevel(){
+      // medidor de volumen real para que la orbe vibre con la voz
+      try{
+        micStream=await navigator.mediaDevices.getUserMedia({audio:true});
+        micCtx=new (window.AudioContext||window.webkitAudioContext)();
+        const src=micCtx.createMediaStreamSource(micStream);
+        analyser=micCtx.createAnalyser(); analyser.fftSize=256;
+        micData=new Uint8Array(analyser.frequencyBinCount);
+        src.connect(analyser);
+      }catch(e){ analyser=null; }
+    }
+    function stopMicLevel(){
+      try{ if(micStream) micStream.getTracks().forEach(tr=>tr.stop()); }catch(e){}
+      try{ if(micCtx) micCtx.close(); }catch(e){}
+      micStream=null; micCtx=null; analyser=null; micData=null; level=0;
+    }
+    function micLevel(){
+      if(!analyser) return 0;
+      analyser.getByteFrequencyData(micData);
+      let sum=0; for(let i=0;i<micData.length;i++) sum+=micData[i];
+      return Math.min(1,(sum/micData.length)/90);
+    }
+
+    function listen(){
+      if(mode!=='idle') return;
+      mode='listen'; btn.disabled=true; setStatus('Escuchando…',true); setCap('Habla ahora…');
+      startMicLevel();
+      if(SR){
+        rec=new SR(); rec.lang='es-ES'; rec.interimResults=true; rec.continuous=false;
+        let said='';
+        rec.onresult=(ev)=>{ let txt=''; for(const r of ev.results) txt+=r[0].transcript; said=txt; setCap('“'+txt+'”'); };
+        rec.onerror=()=>{ stopRecAndReply(); };
+        rec.onend=()=>{ stopRecAndReply(); };
+        try{ rec.start(); }catch(e){ /* ya iniciado */ }
+        // límite por si el navegador no corta solo
+        clearTimeout(listen._to); listen._to=setTimeout(()=>{ try{ rec && rec.stop(); }catch(e){} }, 7000);
+      } else {
+        // sin reconocimiento: escucha por volumen unos segundos y responde igual
+        clearTimeout(listen._to); listen._to=setTimeout(stopRecAndReply, 4500);
+      }
+    }
+    let replied=false;
+    function stopRecAndReply(){
+      if(mode!=='listen') return;
+      if(replied) return; replied=true;
+      clearTimeout(listen._to);
+      stopMicLevel();
+      setTimeout(()=>{ replied=false; speakReply(); }, 250);
+    }
+    btn.addEventListener('click',listen);
+
+    /* ---- dibujo de la orbe ---- */
+    function draw(){
+      const W=cv.width,H=cv.height,cx=W/2,cy=H/2,base=Math.min(W,H)*0.20;
+      ctx.clearRect(0,0,W,H);
+      // nivel de vibración: voz real al escuchar, oscilación suave al responder
+      let drive=0;
+      if(mode==='listen'){ const l=micLevel(); level+=(l-level)*0.3; drive=0.25+level*1.4; }
+      else if(mode==='speak'){ drive=0.55+0.45*Math.abs(Math.sin(t*7)); }
+      const active = mode!=='idle';
+      const pulse = active ? 1+0.05*Math.sin(t*3.4)+drive*0.05 : 1+0.03*Math.sin(t*1.6);
+      const coreR=base*pulse;
+      let g=ctx.createRadialGradient(cx,cy,0,cx,cy,coreR*2.4);
+      g.addColorStop(0,'rgba(124,92,255,.85)'); g.addColorStop(.45,'rgba(124,92,255,.25)'); g.addColorStop(1,'rgba(124,92,255,0)');
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(cx,cy,coreR*2.4,0,7); ctx.fill();
+      let g2=ctx.createRadialGradient(cx-coreR*.3,cy-coreR*.3,coreR*.1,cx,cy,coreR);
+      g2.addColorStop(0,'rgba(225,232,255,.95)'); g2.addColorStop(.6,'rgba(124,92,255,.9)'); g2.addColorStop(1,'rgba(57,224,255,.55)');
+      ctx.fillStyle=g2; ctx.beginPath(); ctx.arc(cx,cy,coreR,0,7); ctx.fill();
+      if(active && !reduce){ rippleClock+=0.016; if(rippleClock>0.5){ rippleClock=0; ripples.push({r:0,a:1}); } }
+      for(let i=ripples.length-1;i>=0;i--){ const rp=ripples[i]; rp.r+=base*.045; rp.a*=.972;
+        ctx.strokeStyle='rgba(57,224,255,'+(rp.a*.5)+')'; ctx.lineWidth=2*dpr;
+        ctx.beginPath(); ctx.arc(cx,cy,coreR+rp.r,0,7); ctx.stroke(); if(rp.a<.03) ripples.splice(i,1); }
+      const ringR=base*1.5, maxLen=base*.9;
+      for(let i=0;i<N;i++){ const ang=i/N*Math.PI*2; let target;
+        if(mode==='listen'){ target=(.10+drive)*(0.5+0.5*Math.abs(Math.sin(ang*3+t*4))); }
+        else if(mode==='speak'){ target=.30+.70*Math.abs(Math.sin(ang*3+t*3)*Math.cos(ang*2-t*2)); target*=.55+.45*Math.sin(t*9+i*.7); }
+        else { target=.05+.04*Math.sin(t*1.5+i*.35); }
+        target=Math.max(.02,target); amp[i]+=(target-amp[i])*.22; const len=amp[i]*maxLen;
+        const c=Math.cos(ang), s=Math.sin(ang), mix=(Math.sin(ang+t*.3)+1)/2;
+        const r=Math.round(124+(57-124)*mix), gg=Math.round(92+(224-92)*mix);
+        ctx.strokeStyle='rgba('+r+','+gg+',255,.9)'; ctx.lineWidth=3*dpr; ctx.lineCap='round';
+        ctx.beginPath(); ctx.moveTo(cx+c*ringR,cy+s*ringR); ctx.lineTo(cx+c*(ringR+len),cy+s*(ringR+len)); ctx.stroke(); }
+    }
+    function loop(){ t+=0.016; draw(); requestAnimationFrame(loop); }
+    if(reduce){ draw(); } else { requestAnimationFrame(loop); }
+  })();
+</script>
+</body>
+</html>
