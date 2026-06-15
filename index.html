@@ -618,9 +618,11 @@
 
   // órbita propia
   const orbit={r:5.2,tr:5.2,theta:0.5,ttheta:0.5,phi:Math.PI/2,tphi:Math.PI/2,drag:false,px:0,py:0};
-  stage.addEventListener('pointerdown',e=>{orbit.drag=true;orbit.px=e.clientX;orbit.py=e.clientY;});
+  let pinching=false, startDist=0, startR=0;
+  stage.addEventListener('pointerdown',e=>{ if(pinching) return; orbit.drag=true; orbit.px=e.clientX; orbit.py=e.clientY;});
   addEventListener('pointerup',()=>orbit.drag=false);
   addEventListener('pointermove',e=>{
+    if(pinching){ orbit.drag=false; return; }
     if(orbit.drag){
       orbit.ttheta-=(e.clientX-orbit.px)*0.006;
       orbit.tphi-=(e.clientY-orbit.py)*0.006;
@@ -629,6 +631,21 @@
     }
   });
   stage.addEventListener('wheel',e=>{e.preventDefault();orbit.tr=Math.max(3.4,Math.min(8,orbit.tr*(1+e.deltaY*0.001)));},{passive:false});
+
+  // zoom con dos dedos (pinch) en móvil
+  const pinchDist=(t)=>Math.hypot(t[0].clientX-t[1].clientX, t[0].clientY-t[1].clientY);
+  stage.addEventListener('touchstart',e=>{
+    if(e.touches.length===2){ pinching=true; orbit.drag=false; startDist=pinchDist(e.touches); startR=orbit.tr; }
+  },{passive:false});
+  stage.addEventListener('touchmove',e=>{
+    if(pinching && e.touches.length===2){
+      e.preventDefault();
+      const d=pinchDist(e.touches);
+      if(d>0) orbit.tr=Math.max(3.4, Math.min(8, startR*(startDist/d)));
+    }
+  },{passive:false});
+  stage.addEventListener('touchend',e=>{ if(e.touches.length<2) pinching=false; });
+  stage.addEventListener('touchcancel',()=>{ pinching=false; });
 
   // ratón → presencia
   const ndc=new THREE.Vector2(0,0), ray=new THREE.Raycaster();
